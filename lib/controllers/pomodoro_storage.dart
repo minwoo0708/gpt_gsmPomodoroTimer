@@ -18,6 +18,7 @@ class PomodoroStorage {
           _prefs.getInt('longBreakMinutes') ?? defaults.longBreakMinutes,
       sessionsPerCycle:
           _prefs.getInt('sessionsPerCycle') ?? defaults.sessionsPerCycle,
+      autoStart: _prefs.getBool('autoStart') ?? defaults.autoStart,
     );
   }
 
@@ -26,6 +27,7 @@ class PomodoroStorage {
     _prefs.setInt('shortBreakMinutes', settings.shortBreakMinutes),
     _prefs.setInt('longBreakMinutes', settings.longBreakMinutes),
     _prefs.setInt('sessionsPerCycle', settings.sessionsPerCycle),
+    _prefs.setBool('autoStart', settings.autoStart),
   ]);
 
   /// 날짜가 바뀌었으면 0을 돌려준다.

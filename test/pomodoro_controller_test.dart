@@ -98,12 +98,29 @@ void main() {
     expect(controller.remaining, const Duration(minutes: 20));
   });
 
+  test('자동 시작을 켜면 완료 후 다음 단계가 바로 시작된다', () async {
+    await controller.updateSettings(
+      controller.settings.copyWith(autoStart: true),
+    );
+    finishPhase();
+    expect(controller.phase, PomodoroPhase.shortBreak);
+    expect(controller.isRunning, isTrue);
+    now = now.add(const Duration(minutes: 1));
+    controller.sync();
+    expect(controller.remaining, const Duration(minutes: 4));
+
+    controller.skip();
+    expect(controller.phase, PomodoroPhase.focus);
+    expect(controller.isRunning, isFalse);
+  });
+
   test('설정은 다시 실행해도 유지된다', () async {
     await controller.updateSettings(
-      controller.settings.copyWith(focusMinutes: 50),
+      controller.settings.copyWith(focusMinutes: 50, autoStart: true),
     );
     final restarted = create();
     addTearDown(restarted.dispose);
     expect(restarted.remaining, const Duration(minutes: 50));
+    expect(restarted.settings.autoStart, isTrue);
   });
 }

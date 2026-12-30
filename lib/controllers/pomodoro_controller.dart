@@ -111,6 +111,7 @@ class PomodoroController extends ChangeNotifier {
     } else {
       _enter(PomodoroPhase.focus);
     }
+    if (_settings.autoStart) start();
     onPhaseComplete?.call(finished);
   }
 

@@ -57,6 +57,13 @@ class _SettingsSheetState extends State<SettingsSheet> {
               onChanged: (v) =>
                   setState(() => _draft = _draft.copyWith(sessionsPerCycle: v)),
             ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('다음 단계 자동 시작'),
+              value: _draft.autoStart,
+              onChanged: (v) =>
+                  setState(() => _draft = _draft.copyWith(autoStart: v)),
+            ),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () {
