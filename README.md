@@ -39,4 +39,4 @@ lib/
 
 ## 기여자
 
-- [하승](https://github.com/minwoo0708)
+- [하승](https://github.com/jjhhss100906)
