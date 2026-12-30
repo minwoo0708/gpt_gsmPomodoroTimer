@@ -1,0 +1,109 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pomodoro_timer/controllers/pomodoro_controller.dart';
+import 'package:pomodoro_timer/controllers/pomodoro_storage.dart';
+import 'package:pomodoro_timer/models/pomodoro_settings.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  late DateTime now;
+  late PomodoroStorage storage;
+  late PomodoroController controller;
+  late List<PomodoroPhase> finished;
+
+  PomodoroController create() => PomodoroController(
+    storage: storage,
+    now: () => now,
+    onPhaseComplete: finished.add,
+  );
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    storage = PomodoroStorage(await SharedPreferences.getInstance());
+    now = DateTime(2026, 1, 1, 9);
+    finished = [];
+    controller = create();
+  });
+
+  tearDown(() => controller.dispose());
+
+  void finishPhase() {
+    controller.start();
+    now = now.add(controller.remaining);
+    controller.sync();
+  }
+
+  test('일시정지한 동안에는 시간이 줄지 않는다', () {
+    controller.start();
+    now = now.add(const Duration(minutes: 10));
+    controller.pause();
+    now = now.add(const Duration(hours: 1));
+    controller.sync();
+    expect(controller.remaining, const Duration(minutes: 15));
+
+    controller.start();
+    now = now.add(const Duration(minutes: 5));
+    controller.sync();
+    expect(controller.remaining, const Duration(minutes: 10));
+  });
+
+  test('백그라운드에서 종료 시각이 지나면 한 단계만 완료한다', () {
+    controller.start();
+    now = now.add(const Duration(hours: 3));
+    controller.sync();
+    expect(finished, [PomodoroPhase.focus]);
+    expect(controller.phase, PomodoroPhase.shortBreak);
+    expect(controller.isRunning, isFalse);
+    expect(controller.remaining, const Duration(minutes: 5));
+  });
+
+  test('집중을 네 번 마치면 긴 휴식 후 사이클이 초기화된다', () {
+    for (var i = 0; i < 3; i++) {
+      finishPhase();
+      expect(controller.phase, PomodoroPhase.shortBreak);
+      finishPhase();
+      expect(controller.phase, PomodoroPhase.focus);
+    }
+    finishPhase();
+    expect(controller.phase, PomodoroPhase.longBreak);
+    expect(controller.sessionsInCycle, 4);
+
+    finishPhase();
+    expect(controller.phase, PomodoroPhase.focus);
+    expect(controller.sessionsInCycle, 0);
+    expect(controller.completedToday, 4);
+  });
+
+  test('건너뛰면 완료 횟수가 오르지 않는다', () {
+    controller.skip();
+    expect(controller.phase, PomodoroPhase.shortBreak);
+    expect(controller.completedToday, 0);
+    expect(finished, isEmpty);
+  });
+
+  test('날짜가 바뀌면 오늘 횟수가 0이 된다', () {
+    finishPhase();
+    expect(controller.completedToday, 1);
+    now = now.add(const Duration(days: 1));
+    expect(controller.completedToday, 0);
+  });
+
+  test('다른 단계의 길이를 바꿔도 진행 중인 타이머는 유지된다', () async {
+    controller.start();
+    now = now.add(const Duration(minutes: 5));
+    controller.sync();
+    await controller.updateSettings(
+      controller.settings.copyWith(shortBreakMinutes: 10),
+    );
+    expect(controller.isRunning, isTrue);
+    expect(controller.remaining, const Duration(minutes: 20));
+  });
+
+  test('설정은 다시 실행해도 유지된다', () async {
+    await controller.updateSettings(
+      controller.settings.copyWith(focusMinutes: 50),
+    );
+    final restarted = create();
+    addTearDown(restarted.dispose);
+    expect(restarted.remaining, const Duration(minutes: 50));
+  });
+}
