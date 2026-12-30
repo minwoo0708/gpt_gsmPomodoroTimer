@@ -100,6 +100,8 @@ class PomodoroController extends ChangeNotifier {
 
   void _complete() {
     final finished = _phase;
+    // _enter가 종료 시각을 지우므로 먼저 보관한다.
+    final endedAt = _endsAt!;
     if (finished == PomodoroPhase.focus) {
       unawaited(_storage.saveCompletedCount(_now(), completedToday + 1));
       _sessionsInCycle++;
@@ -111,8 +113,17 @@ class PomodoroController extends ChangeNotifier {
     } else {
       _enter(PomodoroPhase.focus);
     }
-    if (_settings.autoStart) start();
     onPhaseComplete?.call(finished);
+    if (_settings.autoStart) _startFrom(endedAt);
+  }
+
+  /// 다음 단계를 이전 단계가 실제로 끝난 시각 기준으로 시작한다.
+  /// 앱이 오래 백그라운드에 있었다면 이미 지난 단계는 바로 넘어간다.
+  void _startFrom(DateTime anchor) {
+    _endsAt = anchor.add(_remaining);
+    _ticker = Timer.periodic(const Duration(milliseconds: 200), (_) => sync());
+    notifyListeners();
+    sync();
   }
 
   void _enter(PomodoroPhase next) {

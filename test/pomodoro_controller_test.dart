@@ -114,6 +114,18 @@ void main() {
     expect(controller.isRunning, isFalse);
   });
 
+  test('자동 시작은 이전 단계가 끝난 시각을 기준으로 이어진다', () async {
+    await controller.updateSettings(
+      controller.settings.copyWith(autoStart: true),
+    );
+    controller.start();
+    now = now.add(const Duration(minutes: 27));
+    controller.sync();
+    expect(controller.phase, PomodoroPhase.shortBreak);
+    expect(controller.isRunning, isTrue);
+    expect(controller.remaining, const Duration(minutes: 3));
+  });
+
   test('설정은 다시 실행해도 유지된다', () async {
     await controller.updateSettings(
       controller.settings.copyWith(focusMinutes: 50, autoStart: true),
