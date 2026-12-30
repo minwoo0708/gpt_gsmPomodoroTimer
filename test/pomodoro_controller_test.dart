@@ -126,6 +126,21 @@ void main() {
     expect(controller.remaining, const Duration(minutes: 3));
   });
 
+  test('자동 시작으로 여러 단계가 넘어가도 알림은 한 번만 간다', () async {
+    await controller.updateSettings(
+      controller.settings.copyWith(autoStart: true),
+    );
+    controller.start();
+    now = now.add(const Duration(hours: 1));
+    controller.sync();
+    // 9:00 시작 → 9:25 집중 완료 → 9:30 휴식 완료 → 9:55 집중 완료 → 10:00 휴식 완료 → 10:00 집중 진행 중
+    expect(finished, [PomodoroPhase.shortBreak]);
+    expect(controller.phase, PomodoroPhase.focus);
+    expect(controller.isRunning, isTrue);
+    expect(controller.remaining, const Duration(minutes: 25));
+    expect(controller.completedToday, 2);
+  });
+
   test('설정은 다시 실행해도 유지된다', () async {
     await controller.updateSettings(
       controller.settings.copyWith(focusMinutes: 50, autoStart: true),
