@@ -87,6 +87,32 @@ void main() {
     expect(controller.completedToday, 0);
   });
 
+  test('최근 7일의 횟수를 오래된 날짜부터 돌려준다', () {
+    finishPhase(); // 1월 1일, 7일 범위 밖
+    now = DateTime(2026, 1, 2, 9);
+    controller.skip();
+    finishPhase();
+    now = DateTime(2026, 1, 8, 9);
+    controller.skip();
+    finishPhase();
+    controller.skip();
+    finishPhase();
+
+    final days = controller.lastSevenDays;
+    expect(days.first.day, DateTime(2026, 1, 2));
+    expect(days.last.day, DateTime(2026, 1, 8));
+    expect(days.map((d) => d.count), [1, 0, 0, 0, 0, 0, 2]);
+  });
+
+  test('자정 전에 끝난 집중은 다음 날 돌아와도 끝난 날짜에 기록된다', () {
+    now = DateTime(2026, 1, 1, 23, 30);
+    controller.start();
+    now = DateTime(2026, 1, 2, 9);
+    controller.sync();
+    expect(controller.completedToday, 0);
+    expect(controller.lastSevenDays[5].count, 1);
+  });
+
   test('다른 단계의 길이를 바꿔도 진행 중인 타이머는 유지된다', () async {
     controller.start();
     now = now.add(const Duration(minutes: 5));

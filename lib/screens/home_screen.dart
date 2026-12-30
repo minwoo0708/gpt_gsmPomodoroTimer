@@ -6,6 +6,7 @@ import '../controllers/pomodoro_storage.dart';
 import '../models/pomodoro_settings.dart';
 import '../widgets/settings_sheet.dart';
 import '../widgets/timer_dial.dart';
+import 'stats_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.storage});
@@ -54,6 +55,15 @@ class _HomeScreenState extends State<HomeScreen> {
       );
   }
 
+  void _openStats() {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => StatsScreen(controller: _controller),
+      ),
+    );
+  }
+
   void _openSettings() {
     showModalBottomSheet<void>(
       context: context,
@@ -72,6 +82,11 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         title: const Text('뽀모도로'),
         actions: [
+          IconButton(
+            onPressed: _openStats,
+            tooltip: '기록',
+            icon: const Icon(Icons.bar_chart),
+          ),
           IconButton(
             onPressed: _openSettings,
             tooltip: '설정',
