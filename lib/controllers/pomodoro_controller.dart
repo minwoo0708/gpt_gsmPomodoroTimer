@@ -98,32 +98,42 @@ class PomodoroController extends ChangeNotifier {
     return _storage.saveSettings(settings);
   }
 
+  /// 단계가 끝났을 때 호출된다.
+  /// 자동 시작이 켜져 있으면 이전 단계의 종료 시각을 기준으로 다음 단계를 시작하고,
+  /// 이미 지난 단계는 연달아 넘어간다. 알림은 이때 마지막으로 끝난 단계에 대해 한 번만 보낸다.
   void _complete() {
-    final finished = _phase;
-    // _enter가 종료 시각을 지우므로 먼저 보관한다.
-    final endedAt = _endsAt!;
-    if (finished == PomodoroPhase.focus) {
-      unawaited(_storage.saveCompletedCount(_now(), completedToday + 1));
-      _sessionsInCycle++;
-      _enter(
-        _sessionsInCycle >= _settings.sessionsPerCycle
-            ? PomodoroPhase.longBreak
-            : PomodoroPhase.shortBreak,
-      );
-    } else {
-      _enter(PomodoroPhase.focus);
-    }
-    onPhaseComplete?.call(finished);
-    if (_settings.autoStart) _startFrom(endedAt);
-  }
+    var endedAt = _endsAt!;
+    var finished = _phase;
+    while (true) {
+      finished = _phase;
+      // _enter가 종료 시각을 지우므로 기준 시각은 미리 보관해 둔다.
+      if (finished == PomodoroPhase.focus) {
+        unawaited(_storage.saveCompletedCount(_now(), completedToday + 1));
+        _sessionsInCycle++;
+        _enter(
+          _sessionsInCycle >= _settings.sessionsPerCycle
+              ? PomodoroPhase.longBreak
+              : PomodoroPhase.shortBreak,
+        );
+      } else {
+        _enter(PomodoroPhase.focus);
+      }
+      if (!_settings.autoStart) break;
 
-  /// 다음 단계를 이전 단계가 실제로 끝난 시각 기준으로 시작한다.
-  /// 앱이 오래 백그라운드에 있었다면 이미 지난 단계는 바로 넘어간다.
-  void _startFrom(DateTime anchor) {
-    _endsAt = anchor.add(_remaining);
-    _ticker = Timer.periodic(const Duration(milliseconds: 200), (_) => sync());
+      final next = endedAt.add(_remaining);
+      if (next.isAfter(_now())) {
+        _endsAt = next;
+        _remaining = next.difference(_now());
+        _ticker = Timer.periodic(
+          const Duration(milliseconds: 200),
+          (_) => sync(),
+        );
+        break;
+      }
+      endedAt = next;
+    }
     notifyListeners();
-    sync();
+    onPhaseComplete?.call(finished);
   }
 
   void _enter(PomodoroPhase next) {
