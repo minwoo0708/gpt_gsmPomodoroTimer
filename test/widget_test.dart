@@ -35,6 +35,18 @@ void main() {
     expect(find.text('26:00'), findsOneWidget);
   });
 
+  testWidgets('설정에서 자동 시작을 켜면 저장된다', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('설정'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('저장'));
+    await tester.pumpAndSettle();
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('autoStart'), isTrue);
+  });
+
   testWidgets('작은 화면에서도 넘치지 않는다', (tester) async {
     tester.view.physicalSize = const Size(320, 480);
     tester.view.devicePixelRatio = 1;
