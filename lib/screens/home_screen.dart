@@ -135,21 +135,23 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: const Icon(Icons.replay),
             ),
             const SizedBox(width: 8),
-            FilledButton.icon(
-              onPressed: _controller.toggle,
-              style: FilledButton.styleFrom(
-                backgroundColor: color,
-                foregroundColor:
-                    ThemeData.estimateBrightnessForColor(color) ==
-                        Brightness.dark
-                    ? Colors.white
-                    : Colors.black,
-                minimumSize: const Size(152, 56),
+            Flexible(
+              child: FilledButton.icon(
+                onPressed: _controller.toggle,
+                style: FilledButton.styleFrom(
+                  backgroundColor: color,
+                  foregroundColor:
+                      ThemeData.estimateBrightnessForColor(color) ==
+                          Brightness.dark
+                      ? Colors.white
+                      : Colors.black,
+                  minimumSize: const Size(152, 56),
+                ),
+                icon: Icon(
+                  _controller.isRunning ? Icons.pause : Icons.play_arrow,
+                ),
+                label: Text(_controller.isRunning ? '일시정지' : '시작'),
               ),
-              icon: Icon(
-                _controller.isRunning ? Icons.pause : Icons.play_arrow,
-              ),
-              label: Text(_controller.isRunning ? '일시정지' : '시작'),
             ),
             const SizedBox(width: 8),
             IconButton(

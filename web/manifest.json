@@ -1,11 +1,11 @@
 {
-    "name": "pomodoro_timer",
-    "short_name": "pomodoro_timer",
+    "name": "뽀모도로 타이머",
+    "short_name": "뽀모도로",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "집중과 휴식을 번갈아 진행하는 뽀모도로 타이머",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

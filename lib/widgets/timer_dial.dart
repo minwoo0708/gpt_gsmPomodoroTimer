@@ -38,21 +38,27 @@ class TimerDial extends StatelessWidget {
             color: color,
             trackColor: theme.colorScheme.surfaceContainerHighest,
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                label,
-                style: theme.textTheme.titleMedium?.copyWith(color: color),
+          child: Padding(
+            padding: const EdgeInsets.all(40),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    label,
+                    style: theme.textTheme.titleMedium?.copyWith(color: color),
+                  ),
+                  Text(
+                    format(remaining),
+                    style: theme.textTheme.displayLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ],
               ),
-              Text(
-                format(remaining),
-                style: theme.textTheme.displayLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
