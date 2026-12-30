@@ -38,6 +38,18 @@ class PomodoroController extends ChangeNotifier {
   int get sessionsInCycle => _sessionsInCycle;
   int get completedToday => _storage.loadCompletedCount(_now());
 
+  /// 오늘까지 최근 7일의 완료 횟수. 오래된 날짜부터 담는다.
+  List<({DateTime day, int count})> get lastSevenDays {
+    final today = _now();
+    return [
+      for (var ago = 6; ago >= 0; ago--)
+        _countOf(DateTime(today.year, today.month, today.day - ago)),
+    ];
+  }
+
+  ({DateTime day, int count}) _countOf(DateTime day) =>
+      (day: day, count: _storage.loadCompletedCount(day));
+
   /// 현재 단계의 남은 비율(1.0 → 0.0).
   double get remainingRatio =>
       _remaining.inMilliseconds / _settings.durationOf(_phase).inMilliseconds;
@@ -108,7 +120,9 @@ class PomodoroController extends ChangeNotifier {
       finished = _phase;
       // _enter가 종료 시각을 지우므로 기준 시각은 미리 보관해 둔다.
       if (finished == PomodoroPhase.focus) {
-        unawaited(_storage.saveCompletedCount(_now(), completedToday + 1));
+        // 자정이 지난 뒤 돌아와도 실제로 끝난 날짜에 기록한다.
+        final count = _storage.loadCompletedCount(endedAt) + 1;
+        unawaited(_storage.saveCompletedCount(endedAt, count));
         _sessionsInCycle++;
         _enter(
           _sessionsInCycle >= _settings.sessionsPerCycle
