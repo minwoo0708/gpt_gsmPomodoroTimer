@@ -36,3 +36,7 @@ lib/
 ├── screens/       # 메인 화면
 └── widgets/       # 원형 타이머, 설정 시트
 ```
+
+## 기여자
+
+- [하승](https://github.com/minwoo0708)
